@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.env*.local
+npm-debug.log*
+debug.log
+tsconfig.tsbuildinfo
+next-env.d.ts
+
