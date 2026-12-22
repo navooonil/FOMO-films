@@ -49,6 +49,8 @@ export function WorkSection({
   const shortLoaderFillRef = useRef<HTMLDivElement | null>(null);
   const shortTrackRef = useRef<HTMLDivElement | null>(null);
   const longSectionRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const lastOpenerRef = useRef<HTMLElement | null>(null);
 
   const [activeModal, setActiveModal] = useState<ActiveModalState | null>(null);
 
@@ -225,11 +227,17 @@ export function WorkSection({
 
   useEffect(() => {
     if (!activeModal) return;
+    lastOpenerRef.current = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setActiveModal(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      lastOpenerRef.current?.focus?.();
+    };
   }, [activeModal]);
 
   const renderShortCard = (reel: ReelWorkItem, index: number) => {
@@ -242,7 +250,7 @@ export function WorkSection({
         type="button"
         onClick={() => setActiveModal({ kind: "short", item: reel, hasVideo })}
         aria-label={`Play ${reel.title}`}
-        className="short-reel-card group flex w-full shrink-0 origin-center flex-col overflow-hidden rounded-[12px] border border-white/15 bg-[#09090B] p-3 text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-[#FF3B30]/75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30] md:w-[336px] lg:w-[360px]"
+        className="short-reel-card group flex w-full shrink-0 origin-center cursor-pointer flex-col overflow-hidden rounded-[12px] border border-white/15 bg-[#09090B] p-3 text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-[#FF3B30]/75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30] md:w-[336px] lg:w-[360px]"
       >
         <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[6px] bg-[#050507] md:max-h-[62svh]">
           {hasVideo ? (
@@ -280,11 +288,11 @@ export function WorkSection({
             <span className="font-serif italic text-lg text-[#FF3B30]">
               {reel.number}
             </span>
-            <span className="text-base font-semibold tracking-tight text-white">
+            <span className="font-display text-base font-bold tracking-[-0.025em] text-white">
               {reel.title}
             </span>
           </div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/65">
             {reel.duration}
           </span>
         </div>
@@ -313,13 +321,16 @@ export function WorkSection({
             <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.24em] text-[#FF3B30]">
               {siteContent.work.shortForm.eyebrow}
             </p>
-            <h2 className="text-4xl font-bold leading-[0.95] tracking-[-0.045em] text-white sm:text-6xl lg:text-[4.25rem]">
+            <h2 className="font-display text-4xl font-bold leading-[0.94] tracking-[-0.045em] text-white sm:text-6xl lg:text-[4.35rem]">
               {siteContent.work.shortForm.headingStart}
-              <span className="font-serif italic font-normal text-[#FF3B30]">
+              <span className="font-serif text-[1.12em] font-normal italic text-[#FF3B30]">
                 {siteContent.work.shortForm.headingItalic}
               </span>
               {siteContent.work.shortForm.headingEnd}
             </h2>
+            <p className="mx-auto mt-2.5 max-w-[44ch] text-sm leading-relaxed text-white/60 sm:text-base">
+              {siteContent.work.shortForm.subcopy}
+            </p>
           </div>
 
           {/* Loader bar that fills and transforms into the Short Form reel track */}
@@ -353,7 +364,7 @@ export function WorkSection({
               <div className="short-reel-card flex w-[336px] shrink-0 flex-col items-start justify-between rounded-[12px] border border-[#FF3B30]/40 bg-[#F1EBE1] p-8 text-[#141110] lg:w-[360px]">
                 <div>
                   <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#FF3B30]" />
-                  <h3 className="mt-5 text-3xl font-bold leading-[1.06] tracking-[-0.03em] text-[#141110]">
+                  <h3 className="mt-5 font-display text-3xl font-bold leading-[1.04] tracking-[-0.03em] text-[#141110]">
                     {siteContent.work.shortForm.endCardTitle}
                   </h3>
                 </div>
@@ -378,7 +389,7 @@ export function WorkSection({
               renderShortCard(reel, idx)
             )}
             <div className="flex flex-col items-start justify-between gap-5 rounded-[12px] border border-[#FF3B30]/40 bg-[#F1EBE1] p-6 text-[#141110]">
-              <h3 className="text-2xl font-bold leading-tight tracking-[-0.03em] text-[#141110]">
+              <h3 className="font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-[#141110]">
                 {siteContent.work.shortForm.endCardTitle}
               </h3>
               <a
@@ -398,7 +409,7 @@ export function WorkSection({
       <div
         ref={longSectionRef}
         id="work-long"
-        className="relative z-20 flex min-h-[100svh] w-full flex-col justify-between border-t border-white/15 bg-[#030303] pb-6 pt-24 shadow-[0_-32px_90px_rgba(0,0,0,0.85)] sm:pb-6 sm:pt-28"
+        className="relative z-20 flex min-h-[100svh] w-full flex-col justify-between border-t border-white/15 bg-[#030303] pb-6 pt-28 shadow-[0_-32px_90px_rgba(0,0,0,0.85)] sm:pb-8 sm:pt-32"
       >
         <div className="mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-between px-6 sm:px-10">
           {/* Compact magazine header row so all 4 huge cards fit on one page */}
@@ -407,13 +418,16 @@ export function WorkSection({
               <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.24em] text-[#FF3B30]">
                 {siteContent.work.longForm.eyebrow}
               </p>
-              <h2 className="text-4xl font-bold leading-[0.95] tracking-[-0.045em] text-white sm:text-6xl lg:text-[4.25rem]">
+              <h2 className="font-display text-4xl font-bold leading-[0.94] tracking-[-0.045em] text-white sm:text-6xl lg:text-[4.35rem]">
                 {siteContent.work.longForm.headingStart}
-                <span className="font-serif italic font-normal text-[#FF3B30]">
+                <span className="font-serif text-[1.12em] font-normal italic text-[#FF3B30]">
                   {siteContent.work.longForm.headingItalic}
                 </span>
                 {siteContent.work.longForm.headingEnd}
               </h2>
+              <p className="mt-2 max-w-[48ch] text-sm leading-relaxed text-white/60 sm:text-base">
+                {siteContent.work.longForm.subcopy}
+              </p>
             </div>
 
             <div className="flex items-center gap-5">
@@ -444,7 +458,7 @@ export function WorkSection({
                     setActiveModal({ kind: "long", item: film, hasVideo })
                   }
                   aria-label={`Play ${film.title}`}
-                  className="long-form-card work-mobile-item group flex flex-col overflow-hidden rounded-[12px] border border-white/15 bg-[#09090B] p-3 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#FF3B30]/75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30]"
+                  className="long-form-card work-mobile-item group flex cursor-pointer flex-col overflow-hidden rounded-[12px] border border-white/15 bg-[#09090B] p-3 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#FF3B30]/75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30]"
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[6px] bg-[#050507] md:max-h-[30svh]">
                     {hasVideo ? (
@@ -485,11 +499,11 @@ export function WorkSection({
                       <span className="font-serif italic text-lg text-[#FF3B30]">
                         {film.number}
                       </span>
-                      <span className="text-base font-semibold tracking-tight text-white">
+                      <span className="font-display text-base font-bold tracking-[-0.025em] text-white">
                         {film.title}
                       </span>
                     </div>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/65">
                       {film.category} · {film.duration}
                     </span>
                   </div>
@@ -506,6 +520,9 @@ export function WorkSection({
           role="dialog"
           aria-modal="true"
           aria-label={activeModal.item.title}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveModal(null);
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#030303]/95 p-4 backdrop-blur-md"
         >
           <div
@@ -521,16 +538,17 @@ export function WorkSection({
                     ? activeModal.item.format
                     : activeModal.item.category}
                 </span>
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="font-display text-xl font-bold tracking-[-0.025em] text-white">
                   {activeModal.item.title}
                 </h3>
               </div>
 
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={() => setActiveModal(null)}
                 aria-label="Close video player"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF3B30]"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF3B30]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

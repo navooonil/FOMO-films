@@ -65,21 +65,24 @@ export function HowWeWorkSection() {
       aria-labelledby="how-we-work-heading"
       className="relative z-40 w-full overflow-hidden border-t border-white/12 bg-[#030303] pb-24 pt-24 text-white shadow-[0_-32px_90px_rgba(0,0,0,0.9)] sm:pb-28 sm:pt-28"
     >
-      <div className="mx-auto flex w-full max-w-[1320px] flex-col px-6 sm:px-10">
+      <div className="mx-auto flex w-full max-w-[1360px] flex-col px-6 sm:px-10">
         {/* Minimal Editorial Header */}
         <div className="flex flex-col items-start justify-between gap-6 pb-12 sm:flex-row sm:items-end sm:pb-16">
           <div>
+            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[#FF3B30]">
+              03 · {siteContent.howWeWork.eyebrow}
+            </p>
             <h2
               id="how-we-work-heading"
-              className="text-5xl font-bold leading-[0.92] tracking-[-0.045em] text-white sm:text-7xl lg:text-[5.25rem]"
+              className="font-display text-5xl font-bold leading-[0.92] tracking-[-0.045em] text-white sm:text-7xl lg:text-[5rem]"
             >
               {siteContent.howWeWork.headingStart}
-              <span className="font-serif italic font-normal text-[#FF3B30]">
+              <span className="font-serif text-[1.12em] font-normal italic text-[#FF3B30]">
                 {siteContent.howWeWork.headingAccent}
               </span>
               <span className="text-[#FF3B30]">.</span>
             </h2>
-            <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-white/60 sm:text-base">
+            <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-white/65 sm:text-base">
               {siteContent.howWeWork.subcopy}
             </p>
           </div>
@@ -116,7 +119,7 @@ export function HowWeWorkSection() {
                   onMouseEnter={() => setActiveStep(index)}
                   onClick={() => setActiveStep(index)}
                   aria-expanded={isActive}
-                  className="how-stage-row group w-full py-7 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#FF3B30] sm:py-9"
+                  className="how-stage-row group w-full cursor-pointer py-7 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#FF3B30] sm:py-9"
                 >
                   <div className="grid grid-cols-12 items-baseline gap-3 sm:gap-4">
                     {/* Left: Editorial Numeral + Quiet Phase Word */}
@@ -125,7 +128,7 @@ export function HowWeWorkSection() {
                         className={`font-serif text-3xl italic leading-none transition-colors duration-300 sm:text-5xl ${
                           isActive
                             ? "text-[#FF3B30]"
-                            : "text-white/30 group-hover:text-white/65"
+                            : "text-white/45 group-hover:text-white/75"
                         }`}
                       >
                         {step.number}
@@ -133,8 +136,8 @@ export function HowWeWorkSection() {
                       <span
                         className={`hidden font-mono text-[11px] uppercase tracking-[0.22em] transition-colors duration-300 sm:inline ${
                           isActive
-                            ? "text-white/85"
-                            : "text-white/40 group-hover:text-white/65"
+                            ? "text-white/90"
+                            : "text-white/60 group-hover:text-white/80"
                         }`}
                       >
                         {step.tag}
@@ -145,16 +148,16 @@ export function HowWeWorkSection() {
                     <div className="col-span-8">
                       <span
                         className={`mb-1 block font-mono text-[9.5px] uppercase tracking-[0.2em] sm:hidden ${
-                          isActive ? "text-[#FF3B30]" : "text-white/45"
+                          isActive ? "text-[#FF3B30]" : "text-white/60"
                         }`}
                       >
                         {step.tag}
                       </span>
                       <h3
-                        className={`text-xl font-semibold tracking-[-0.03em] transition-all duration-300 sm:text-3xl lg:text-[2.25rem] ${
+                        className={`font-display text-xl font-bold tracking-[-0.03em] transition-all duration-300 sm:text-3xl lg:text-[2.15rem] ${
                           isActive
                             ? "text-white sm:translate-x-2"
-                            : "text-white/60 group-hover:text-white/90"
+                            : "text-white/70 group-hover:text-white"
                         }`}
                       >
                         {step.title}

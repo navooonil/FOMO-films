@@ -75,6 +75,7 @@ export const siteContent = {
     links: [
       { label: "Work", href: "#work" },
       { label: "Services", href: "#services" },
+      { label: "Process", href: "#how-we-work" },
       { label: "Blog", href: "/blog" },
     ] satisfies NavLinkItem[],
     ctaLabel: "Book a call",
@@ -84,19 +85,15 @@ export const siteContent = {
     videoMp4: "/video/hero.mp4",
     videoWebm: "/video/hero.webm",
     poster: "/video/hero-poster.jpg",
-    headlineLine1: "The Human Studio",
-    headlineLine2: "for Brand Stories.",
-    headlineStart: "Powered by ",
+    headlineLine1: "Human filmmaking,",
+    headlineStart: "powered by ",
     headlineFocus: "humans",
-    description:
-      "Brand films, reels, documentaries, and post. From first story beat to final cut.",
     primaryCta: { label: "Book a call", href: "#contact" },
-    secondaryCta: { label: "View our work", href: "#work" },
+    secondaryCta: { label: "Explore work", href: "#work" },
     servicesInline: [
       "Creative Direction",
-      "Pre-production",
       "Production",
-      "Post-production",
+      "Post-Production",
     ],
   },
   logos: [

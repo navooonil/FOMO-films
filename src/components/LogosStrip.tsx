@@ -68,7 +68,7 @@ export function LogosStrip() {
         ) : (
           <>
             <BrandMark index={idx % 6} />
-            <span className="font-mono text-xs uppercase tracking-[0.2em]">
+            <span className="font-display text-xs font-bold uppercase tracking-[0.22em]">
               {logo.name}
             </span>
           </>
@@ -79,22 +79,22 @@ export function LogosStrip() {
   return (
     <section
       aria-label="Partner brand logo slots"
-      className="w-full border-t border-white/10 bg-[#050505]"
+      className="w-full border-t border-white/10 bg-[#030303]"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-10">
+      <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10">
         {reducedMotion ? (
           <div className="flex flex-wrap items-center justify-between gap-6 py-6">
             {renderSet("static")}
           </div>
         ) : (
-          <div className="relative overflow-hidden py-6 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="relative overflow-hidden py-7 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
             <div className="animate-marquee flex w-max items-center">
-              <div className="flex shrink-0 items-center gap-14 pr-14 sm:gap-20 sm:pr-20">
+              <div className="flex shrink-0 items-center gap-16 pr-16 sm:gap-24 sm:pr-24">
                 {renderSet("a")}
               </div>
               <div
                 aria-hidden="true"
-                className="flex shrink-0 items-center gap-14 pr-14 sm:gap-20 sm:pr-20"
+                className="flex shrink-0 items-center gap-16 pr-16 sm:gap-24 sm:pr-24"
               >
                 {renderSet("b")}
               </div>

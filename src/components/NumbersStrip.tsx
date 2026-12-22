@@ -56,7 +56,7 @@ export function NumbersStrip() {
       aria-label="Numbers"
       className="w-full border-y border-white/10 bg-[#030303] text-white"
     >
-      <div className="mx-auto w-full max-w-[1240px] border-x border-dashed border-white/[0.08] px-6 sm:px-10">
+      <div className="mx-auto w-full max-w-[1360px] px-6 sm:px-10">
         <div className="grid grid-cols-1 divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {siteContent.numbers.map((stat, idx) => {
             const accent = STAT_ACCENTS[idx % STAT_ACCENTS.length];
@@ -66,16 +66,23 @@ export function NumbersStrip() {
                 key={stat.id}
                 onMouseEnter={() => setHoveredIdx(idx)}
                 onMouseLeave={() => setHoveredIdx(null)}
-                className="relative flex items-baseline justify-between gap-4 py-7 transition-colors duration-300 hover:bg-white/[0.02] sm:flex-col sm:items-start sm:gap-2 sm:px-8 sm:py-9 first:sm:pl-0 last:sm:pr-0"
+                className="relative flex items-baseline justify-between gap-4 py-7 transition-colors duration-300 hover:bg-white/[0.02] sm:flex-col sm:items-start sm:gap-2 sm:px-8 sm:py-10 first:sm:pl-0 last:sm:pr-0"
               >
-                <span className="text-3xl font-bold tracking-[-0.04em] text-white tabular-nums sm:text-5xl">
-                  {counts[idx]}
-                  {stat.unit ?? ""}
-                  <span style={{ color: accent }}>+</span>
-                </span>
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/60 transition-colors duration-300">
-                  {stat.label}
-                </span>
+                <div className="flex items-baseline gap-3">
+                  <span className="font-display text-5xl font-bold tracking-[-0.045em] text-white tabular-nums sm:text-6xl lg:text-[4rem]">
+                    {counts[idx]}
+                    {stat.unit ?? ""}
+                    <span className="font-serif italic font-normal" style={{ color: accent }}>+</span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5 sm:mt-1">
+                  <span className="font-serif text-lg italic leading-none text-[#FF3B30]">
+                    0{idx + 1}
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/75 transition-colors duration-300">
+                    {stat.label}
+                  </span>
+                </div>
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left transition-transform duration-300"

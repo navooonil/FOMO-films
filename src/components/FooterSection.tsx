@@ -32,17 +32,17 @@ export function FooterSection() {
       aria-labelledby="contact-heading"
       className="relative flex w-full flex-col border-t border-white/15 bg-[#030303] pb-10 pt-20 text-white sm:pb-12 sm:pt-24"
     >
-      <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-14 px-6 sm:px-10">
+      <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-14 px-6 sm:px-10">
         {/* Top Clean Asymmetric Closing Band */}
         <div className="grid grid-cols-1 items-end gap-12 lg:grid-cols-12">
           {/* Left: Core Story Invitation & Direct Actions */}
           <div className="flex flex-col items-start lg:col-span-7">
             <h2
               id="contact-heading"
-              className="text-5xl font-bold leading-[0.94] tracking-[-0.045em] text-white sm:text-7xl lg:text-[5.25rem]"
+              className="font-display text-5xl font-bold leading-[0.94] tracking-[-0.045em] text-white sm:text-7xl lg:text-[5rem]"
             >
               {siteContent.contact.headlineStart}
-              <span className="font-serif italic font-normal text-[#FF3B30]">
+              <span className="font-serif text-[1.12em] font-normal italic text-[#FF3B30]">
                 {siteContent.contact.headlineAccent}
               </span>
               <span className="text-[#FF3B30]">.</span>
@@ -68,7 +68,7 @@ export function FooterSection() {
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.03] px-5 py-3.5 font-mono text-xs uppercase tracking-[0.16em] text-white/85 transition-colors hover:border-[#FF3B30] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/[0.03] px-5 py-3.5 font-mono text-xs uppercase tracking-[0.16em] text-white/85 transition-colors hover:border-[#FF3B30] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30]"
               >
                 {copied ? (
                   <>
@@ -156,7 +156,7 @@ export function FooterSection() {
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </li>
-                <li className="pt-2 text-xs text-white/45 sm:text-sm">
+                <li className="pt-2 text-xs text-white/60 sm:text-sm">
                   Kolkata · Worldwide
                 </li>
               </ul>
@@ -170,7 +170,7 @@ export function FooterSection() {
         </div>
 
         {/* Minimal Colophon */}
-        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/45 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/60 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <img
               src={siteContent.brand.logoSrc}
@@ -188,7 +188,7 @@ export function FooterSection() {
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 text-white/60 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-white/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30]"
           >
             <span>Back to top</span>
             <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />

@@ -6,4 +6,5 @@ npm-debug.log*
 debug.log
 tsconfig.tsbuildinfo
 next-env.d.ts
+.agents/
 

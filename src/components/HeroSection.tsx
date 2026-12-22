@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ArrowDown, Pause, Play } from "lucide-react";
 import { ensureGsapRegistered } from "@/lib/gsap";
-import { siteContent, type BrandLogoSlot } from "@/content/siteContent";
-import { HeroCameraFeed } from "./HeroCameraFeed";
+import { siteContent } from "@/content/siteContent";
 
 interface HeroSectionProps {
   hasMp4: boolean;
@@ -12,46 +11,18 @@ interface HeroSectionProps {
   introReady: boolean;
 }
 
-function BrandSlotMark({ index }: { index: number }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-4 w-4 shrink-0 text-white/55"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      aria-hidden="true"
-    >
-      {index === 0 && (
-        <>
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <circle cx="12" cy="12" r="3" />
-        </>
-      )}
-      {index === 1 && (
-        <>
-          <circle cx="12" cy="12" r="8" />
-          <path d="M12 4v16M4 12h16" />
-        </>
-      )}
-      {index === 2 && <path d="M4 17L10 7l4 6 3-4 3 8H4Z" />}
-      {index === 3 && (
-        <>
-          <path d="M5 5h6v6H5zM13 13h6v6h-6z" />
-          <path d="M13 5h6v6h-6z" opacity="0.45" />
-        </>
-      )}
-      {index === 4 && <polygon points="12,3 21,12 12,21 3,12" />}
-      {index === 5 && <path d="M4 8h16M4 12h10M4 16h16" />}
-    </svg>
-  );
-}
-
 /**
- * Sweeping brushed metallic light-streak curves across obsidian,
- * echoing Atomik's curved kinetic surface in FOMO Films' warm tungsten + #FF3B30 palette.
+ * Full-bleed warm 35mm cinema atmosphere canvas echoing Creora's golden-hour motion film:
+ * Warm amber backlight rays, soft-focus human figure, floating bokeh flares,
+ * and an organic periodic film light-leak flash sweep (paused when offscreen or toggled).
  */
-function SweepingArcCanvas({ reducedMotion }: { reducedMotion: boolean }) {
+function AnalogFilmCanvas({
+  paused,
+  reducedMotion,
+}: {
+  paused: boolean;
+  reducedMotion: boolean;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -65,27 +36,17 @@ function SweepingArcCanvas({ reducedMotion }: { reducedMotion: boolean }) {
     let height = 0;
     let dpr = 1;
 
-    const streaks = Array.from({ length: 420 }, (_, idx) => {
-      const ratio = idx / 419;
-      const isCrimson = idx % 11 === 0 || idx % 23 === 0;
-      const isHighlight = idx % 5 === 0;
-      return {
-        ratio,
-        offset: (Math.sin(idx * 12.9898) * 0.5 + 0.5) * 0.9,
-        alpha: isCrimson
-          ? 0.14 + (idx % 5) * 0.04
-          : isHighlight
-          ? 0.24 + (idx % 4) * 0.05
-          : 0.06 + (idx % 6) * 0.025,
-        width: isHighlight ? 1.3 : 0.75,
-        phase: idx * 0.13,
-        speed: 0.25 + (idx % 7) * 0.04,
-        isCrimson,
-      };
-    });
+    const bokehOrbs = Array.from({ length: 18 }, (_, i) => ({
+      baseX: (Math.sin(i * 7.13) * 0.5 + 0.5) * 0.9 + 0.05,
+      baseY: (Math.cos(i * 4.37) * 0.5 + 0.5) * 0.72 + 0.14,
+      radius: 26 + (i % 5) * 22,
+      speed: 0.35 + (i % 4) * 0.14,
+      phase: i * 1.1,
+      tone: i % 5 === 0 ? "crimson" : i % 2 === 0 ? "amber" : "cream",
+    }));
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = canvas.clientWidth || window.innerWidth;
       height = canvas.clientHeight || window.innerHeight;
       canvas.width = Math.round(width * dpr);
@@ -93,100 +54,160 @@ function SweepingArcCanvas({ reducedMotion }: { reducedMotion: boolean }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const drawFrame = (timeSec: number) => {
-      ctx.clearRect(0, 0, width, height);
-
-      // Base warm studio sheen + subtle crimson ambient gradient along the diagonal arc
-      const glow = ctx.createRadialGradient(
-        width * 0.56,
-        height * 0.44,
-        width * 0.04,
-        width * 0.56,
-        height * 0.46,
-        width * 0.65
-      );
-      glow.addColorStop(0, "rgba(241, 235, 225, 0.24)");
-      glow.addColorStop(0.32, "rgba(210, 128, 108, 0.14)");
-      glow.addColorStop(0.62, "rgba(255, 59, 48, 0.09)");
-      glow.addColorStop(1, "rgba(3, 3, 3, 0)");
-      ctx.fillStyle = glow;
+    const drawFrame = (t: number) => {
+      // Base twilight twilight-obsidian backdrop with warm olive/bronze shadow depth
+      const baseGrad = ctx.createLinearGradient(0, 0, width, height);
+      baseGrad.addColorStop(0, "#0A0C0E");
+      baseGrad.addColorStop(0.42, "#15110E");
+      baseGrad.addColorStop(0.76, "#22170F");
+      baseGrad.addColorStop(1, "#070708");
+      ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, width, height);
 
-      const bandWidth = Math.max(width * 0.72, 620);
+      // Warm window / golden-hour flare source on upper-left/center-left
+      const sway = Math.sin(t * 0.45) * 0.025;
+      const sunGlow = ctx.createRadialGradient(
+        width * (0.28 + sway),
+        height * 0.42,
+        width * 0.02,
+        width * 0.42,
+        height * 0.48,
+        width * 0.68
+      );
+      sunGlow.addColorStop(0, "rgba(241, 235, 225, 0.32)");
+      sunGlow.addColorStop(0.28, "rgba(232, 155, 84, 0.28)");
+      sunGlow.addColorStop(0.58, "rgba(255, 59, 48, 0.12)");
+      sunGlow.addColorStop(1, "rgba(3, 3, 3, 0)");
+      ctx.fillStyle = sunGlow;
+      ctx.fillRect(0, 0, width, height);
 
-      for (let i = 0; i < streaks.length; i += 1) {
-        const s = streaks[i];
-        const shimmer = reducedMotion
-          ? 0
-          : Math.sin(timeSec * s.speed + s.phase) * 0.045;
-        const t = s.ratio;
-        const spread = (t - 0.5) * bandWidth;
+      // Soft warm doorway/window frame glow on far left (like Creora analog interior light)
+      ctx.save();
+      const winX = width * 0.05;
+      const winY = height * 0.22;
+      const winW = Math.max(width * 0.14, 90);
+      const winH = height * 0.56;
+      const winGrad = ctx.createLinearGradient(winX, winY, winX + winW, winY + winH);
+      winGrad.addColorStop(0, "rgba(241, 235, 225, 0.22)");
+      winGrad.addColorStop(0.5, "rgba(232, 155, 84, 0.18)");
+      winGrad.addColorStop(1, "rgba(20, 17, 16, 0.05)");
+      ctx.fillStyle = winGrad;
+      ctx.filter = "blur(18px)";
+      ctx.fillRect(winX, winY, winW, winH);
+      ctx.restore();
 
-        // Sweeping architectural S-curve rising from lower-left through center to upper-right
-        const startX = width * 0.22 + spread * 0.92;
-        const startY = height * 1.12;
-        const cp1X = width * 0.26 + spread * 0.76;
-        const cp1Y = height * 0.68;
-        const cp2X = width * 0.56 + spread * 0.62;
-        const cp2Y = height * 0.34;
-        const endX = width * 0.98 + spread * 0.72;
-        const endY = -height * 0.14;
-
-        // Taper visibility softly toward band edges
-        const edgeFade = Math.sin(Math.PI * t);
-        const alpha = Math.max(0.008, (s.alpha + shimmer) * Math.pow(edgeFade, 0.75));
-
+      // Shallow-DOF golden bokeh orbs drifting gently in backlight
+      ctx.save();
+      for (let i = 0; i < bokehOrbs.length; i += 1) {
+        const orb = bokehOrbs[i];
+        const ox = (orb.baseX + Math.sin(t * orb.speed + orb.phase) * 0.025) * width;
+        const oy = (orb.baseY + Math.cos(t * orb.speed * 0.8 + orb.phase) * 0.02) * height;
+        const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, orb.radius);
+        const rgb =
+          orb.tone === "crimson"
+            ? "255, 59, 48"
+            : orb.tone === "amber"
+            ? "232, 155, 84"
+            : "241, 235, 225";
+        g.addColorStop(0, `rgba(${rgb}, 0.24)`);
+        g.addColorStop(0.6, `rgba(${rgb}, 0.08)`);
+        g.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.moveTo(startX, startY);
-        ctx.bezierCurveTo(cp1X, cp1Y, cp2X, cp2Y, endX, endY);
-        ctx.lineWidth = s.width;
-        ctx.strokeStyle = s.isCrimson
-          ? `rgba(255, 59, 48, ${alpha.toFixed(3)})`
-          : `rgba(234, 224, 210, ${alpha.toFixed(3)})`;
-        ctx.stroke();
+        ctx.arc(ox, oy, orb.radius, 0, Math.PI * 2);
+        ctx.fill();
       }
+      ctx.restore();
 
-      // Soft obsidian vignette on upper-left & lower-right corners for crisp typography contrast
-      const topLeftFade = ctx.createRadialGradient(
-        0,
-        0,
-        0,
-        0,
-        0,
-        Math.max(width, height) * 0.55
-      );
-      topLeftFade.addColorStop(0, "rgba(3, 3, 3, 0.94)");
-      topLeftFade.addColorStop(0.55, "rgba(3, 3, 3, 0.45)");
-      topLeftFade.addColorStop(1, "rgba(3, 3, 3, 0)");
-      ctx.fillStyle = topLeftFade;
-      ctx.fillRect(0, 0, width, height);
+      // Soft-focus backlit human silhouette centered gently moving forward (as in film)
+      ctx.save();
+      const figScale = Math.min(width, height) * 0.00125;
+      const strideX = Math.sin(t * 0.55) * 14;
+      const strideY = Math.abs(Math.sin(t * 1.1)) * 5;
+      const cx = width * 0.5 + strideX;
+      const cy = height * 0.54 + strideY;
 
-      const bottomFade = ctx.createLinearGradient(0, height * 0.76, 0, height);
-      bottomFade.addColorStop(0, "rgba(3, 3, 3, 0)");
-      bottomFade.addColorStop(1, "rgba(3, 3, 3, 0.96)");
-      ctx.fillStyle = bottomFade;
-      ctx.fillRect(0, height * 0.76, width, height * 0.24);
+      ctx.translate(cx, cy);
+      ctx.scale(figScale, figScale);
+      ctx.filter = "blur(10px)";
+
+      // Rim halo around human shoulders
+      const halo = ctx.createRadialGradient(0, -110, 10, 0, -40, 230);
+      halo.addColorStop(0, "rgba(241, 235, 225, 0.36)");
+      halo.addColorStop(0.55, "rgba(232, 155, 84, 0.2)");
+      halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, -40, 230, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Warm coat / torso silhouette
+      ctx.fillStyle = "rgba(24, 20, 18, 0.88)";
+      ctx.beginPath();
+      ctx.arc(0, -210, 44, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-115, -138);
+      ctx.quadraticCurveTo(0, -162, 115, -138);
+      ctx.lineTo(96, 110);
+      ctx.lineTo(-96, 110);
+      ctx.closePath();
+      ctx.fill();
+
+      // Warm golden rim-lit shoulder highlight
+      ctx.fillStyle = "rgba(232, 196, 156, 0.38)";
+      ctx.beginPath();
+      ctx.moveTo(-115, -138);
+      ctx.quadraticCurveTo(-50, -158, -12, -148);
+      ctx.lineTo(-34, 90);
+      ctx.lineTo(-102, 95);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Periodic 35mm warm amber-cream film light-leak transition pulse (~every 4.4s)
+      const cycle = (t % 4.4) / 4.4;
+      if (cycle > 0.68 && cycle < 0.84) {
+        const leakProgress = (cycle - 0.68) / 0.16;
+        const intensity = Math.sin(leakProgress * Math.PI);
+        const sweepX = width * (1.15 - leakProgress * 1.45);
+        const leakGrad = ctx.createRadialGradient(
+          sweepX,
+          height * 0.48,
+          width * 0.04,
+          sweepX,
+          height * 0.48,
+          width * 0.56
+        );
+        leakGrad.addColorStop(0, `rgba(241, 235, 225, ${(0.55 * intensity).toFixed(3)})`);
+        leakGrad.addColorStop(0.38, `rgba(232, 155, 84, ${(0.42 * intensity).toFixed(3)})`);
+        leakGrad.addColorStop(0.72, `rgba(255, 59, 48, ${(0.22 * intensity).toFixed(3)})`);
+        leakGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = leakGrad;
+        ctx.fillRect(0, 0, width, height);
+      }
     };
 
     resize();
     window.addEventListener("resize", resize);
 
-    if (reducedMotion) {
-      drawFrame(0);
+    if (reducedMotion || paused) {
+      drawFrame(0.8);
     } else {
       const start = performance.now();
-      const tick = (now: number) => {
+      const loop = (now: number) => {
         drawFrame((now - start) / 1000);
-        rafId = window.requestAnimationFrame(tick);
+        rafId = window.requestAnimationFrame(loop);
       };
-      rafId = window.requestAnimationFrame(tick);
+      rafId = window.requestAnimationFrame(loop);
     }
 
     return () => {
       window.removeEventListener("resize", resize);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [reducedMotion]);
+  }, [paused, reducedMotion]);
 
   return (
     <canvas
@@ -198,21 +219,23 @@ function SweepingArcCanvas({ reducedMotion }: { reducedMotion: boolean }) {
 }
 
 /**
- * Full-screen 100svh Atomik-inspired Hero for FOMO Films:
- * Sweeping brushed light streaks, centered live 3-role Camera Interface monitor,
- * asymmetric 3-part desktop / centered mobile grid, and edge-masked brand marquee.
+ * Full-bleed 100svh warm cinema hero styled after Creora's atmospheric visual restraint:
+ * Full-screen human film motion, centered 2-line display headline, frosted glass CTA pill,
+ * protective WCAG contrast scrim, and accessible offscreen-aware pause control.
  */
 export function HeroSection({
   hasMp4,
   hasWebm,
   introReady,
 }: HeroSectionProps) {
-  const heroRef = useRef<HTMLElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
-  const rigRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+
   const hasVideoFiles = hasMp4 || hasWebm;
 
   useEffect(() => {
@@ -221,12 +244,36 @@ export function HeroSection({
     ).matches;
     setPrefersReducedMotion(reduced);
     if (reduced) {
+      setIsPaused(true);
       videoRef.current?.pause();
     }
   }, []);
 
+  // Pause hero background film / canvas loop when offscreen per UI/UX Pro Max performance/sustainability
   useEffect(() => {
-    if (!introReady || !heroRef.current || prefersReducedMotion) return;
+    if (!sectionRef.current || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!videoRef.current) return;
+    if (isPaused || !isInView || prefersReducedMotion) {
+      videoRef.current.pause();
+    } else {
+      const p = videoRef.current.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
+  }, [isPaused, isInView, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (!introReady || !contentRef.current || prefersReducedMotion) return;
 
     const { gsap } = ensureGsapRegistered();
     const ctx = gsap.context(() => {
@@ -236,218 +283,127 @@ export function HeroSection({
         {
           y: 0,
           opacity: 1,
-          duration: 0.75,
-          stagger: 0.08,
+          duration: 0.85,
+          stagger: 0.1,
           ease: "power3.out",
         }
       );
-
-      if (rigRef.current) {
-        gsap.fromTo(
-          rigRef.current,
-          { y: 24, opacity: 0, scale: 0.96 },
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.9,
-            ease: "power3.out",
-          }
-        );
-
-        gsap.to(rigRef.current, {
-          y: -10,
-          duration: 3.2,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          delay: 0.9,
-        });
-      }
-    }, heroRef);
+    }, contentRef);
 
     return () => ctx.revert();
   }, [introReady, prefersReducedMotion]);
 
-  // Delicate cursor parallax on desktop for the central cinema rig
-  useEffect(() => {
-    if (prefersReducedMotion || !heroRef.current || !rigRef.current) return;
-    if (window.matchMedia("(pointer: coarse)").matches) return;
-
-    const { gsap } = ensureGsapRegistered();
-    const rigEl = rigRef.current;
-    const xTo = gsap.quickTo(rigEl, "x", { duration: 0.7, ease: "power3.out" });
-    const rotTo = gsap.quickTo(rigEl, "rotation", {
-      duration: 0.8,
-      ease: "power3.out",
-    });
-
-    const onMove = (event: PointerEvent) => {
-      const normX = event.clientX / window.innerWidth - 0.5;
-      xTo(normX * 22);
-      rotTo(normX * 3.5);
-    };
-
-    const el = heroRef.current;
-    el.addEventListener("pointermove", onMove);
-    return () => el.removeEventListener("pointermove", onMove);
-  }, [prefersReducedMotion]);
-
-  const logos: readonly BrandLogoSlot[] = siteContent.logos;
-
-  const renderMarqueeSet = (prefix: string) =>
-    logos.map((logo, idx) => (
-      <div
-        key={`${prefix}-${logo.id}`}
-        className="flex shrink-0 items-center gap-2.5 text-white/55 transition-colors hover:text-white"
-      >
-        {logo.src ? (
-          <img
-            src={logo.src}
-            alt={logo.name}
-            loading="lazy"
-            className="h-5 w-auto object-contain opacity-75"
-          />
-        ) : (
-          <>
-            <BrandSlotMark index={idx % 6} />
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em]">
-              {logo.name}
-            </span>
-          </>
-        )}
-      </div>
-    ));
+  const effectivePaused = isPaused || !isInView;
 
   return (
     <section
-      ref={heroRef}
+      ref={sectionRef}
       id="hero"
       aria-label="FOMO Films Hero"
-      className="relative flex min-h-[100svh] w-full flex-col overflow-hidden bg-[#030303] text-white"
+      className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-[#030303] text-white"
     >
-      {/* Atmospheric optional muted showreel subtly blended beneath brushed arcs */}
-      {hasVideoFiles && (
-        <div
+      {/* Full-bleed film video if supplied, otherwise warm 35mm cinema motion simulation */}
+      {hasVideoFiles ? (
+        <video
+          ref={videoRef}
+          className="absolute inset-0 h-full w-full object-cover"
+          poster={siteContent.hero.poster}
+          autoPlay={!prefersReducedMotion}
+          muted
+          loop
+          playsInline
+          preload="metadata"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 opacity-25 mix-blend-screen"
         >
-          <video
-            ref={videoRef}
-            className="h-full w-full object-cover"
-            poster={siteContent.hero.poster}
-            autoPlay={!prefersReducedMotion}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-          >
-            {hasWebm && (
-              <source src={siteContent.hero.videoWebm} type="video/webm" />
-            )}
-            {hasMp4 && (
-              <source src={siteContent.hero.videoMp4} type="video/mp4" />
-            )}
-          </video>
-        </div>
+          {hasWebm && (
+            <source src={siteContent.hero.videoWebm} type="video/webm" />
+          )}
+          {hasMp4 && (
+            <source src={siteContent.hero.videoMp4} type="video/mp4" />
+          )}
+        </video>
+      ) : (
+        <AnalogFilmCanvas
+          paused={effectivePaused}
+          reducedMotion={prefersReducedMotion}
+        />
       )}
 
-      {/* Sweeping brushed curve atmosphere */}
-      <SweepingArcCanvas reducedMotion={prefersReducedMotion} />
+      {/* Subtle protective radial & bottom contrast scrim so centered text clears 4.5:1 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(3,3,3,0.48)_0%,rgba(3,3,3,0.22)_52%,rgba(3,3,3,0.68)_100%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#030303] to-transparent"
+      />
 
-      {/* Dashed architectural perimeter frame matching Atomik's side guides */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-between border-x border-dashed border-white/[0.1] px-6 pb-8 pt-24 sm:px-10 sm:pt-28">
-        {/* Main Hero Grid: Asymmetric 3-part on Desktop, Centered Stack on Mobile */}
-        <div
-          ref={contentRef}
-          className="my-auto grid grid-cols-1 items-center gap-6 py-4 md:grid-cols-12 md:gap-4"
-        >
-          {/* Left column: Headline (+ Mobile centered descriptor & dual pill CTAs) */}
-          <div className="hero-reveal flex flex-col items-center text-center md:col-span-4 md:items-start md:text-left">
-            <h1 className="text-[32px] font-semibold leading-[1.06] tracking-[-0.035em] text-white sm:text-[36px] lg:text-[38px]">
-              <span className="block">{siteContent.hero.headlineLine1}</span>
-              <span className="block">{siteContent.hero.headlineLine2}</span>
-              <span className="block whitespace-nowrap">
-                {siteContent.hero.headlineStart}
-                <span className="font-serif italic font-normal text-[#FF3B30]">
-                  {siteContent.hero.headlineFocus}
-                </span>
-                <span className="text-[#FF3B30]">.</span>
-              </span>
-            </h1>
+      {/* Centered Serene Display Stage matching Creora */}
+      <div
+        ref={contentRef}
+        className="relative z-10 mx-auto flex w-full max-w-[1080px] flex-col items-center justify-center px-6 py-24 text-center sm:px-10"
+      >
+        <p className="hero-reveal mb-5 inline-flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#F1EBE1]/75 sm:gap-2.5 sm:text-[11px] sm:tracking-[0.26em]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF3B30]" aria-hidden="true" />
+          <span>Kolkata · Brand Storytelling · Pre to Post</span>
+        </p>
 
-            {/* Mobile-only description directly beneath H1 (hidden on desktop where it sits on the right) */}
-            <p className="mt-4 max-w-[33ch] text-sm leading-[1.5] text-white/75 md:hidden">
-              {siteContent.hero.description}
-            </p>
+        <h1 className="hero-reveal font-display text-[38px] font-bold leading-[0.95] tracking-[-0.045em] text-[#F1EBE1] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] sm:text-[62px] lg:text-[82px]">
+          <span className="block">{siteContent.hero.headlineLine1}</span>
+          <span className="block">
+            {siteContent.hero.headlineStart}
+            <span className="font-serif text-[1.12em] font-normal italic text-[#FF3B30]">
+              {siteContent.hero.headlineFocus}
+            </span>
+            <span className="text-[#FF3B30]">.</span>
+          </span>
+        </h1>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3 md:justify-start md:gap-6">
-              <a
-                href={siteContent.hero.primaryCta.href}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold tracking-tight text-[#030303] transition-all duration-200 hover:scale-[1.02] hover:bg-white/95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30]"
-              >
-                <span>{siteContent.hero.primaryCta.label}</span>
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-
-              <a
-                href={siteContent.hero.secondaryCta.href}
-                className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30] md:rounded-sm md:border-0 md:bg-transparent md:px-0 md:py-1 md:text-white/90 md:backdrop-blur-none md:hover:bg-transparent md:hover:text-white"
-              >
-                {siteContent.hero.secondaryCta.label}
-              </a>
-            </div>
-          </div>
-
-          {/* Centerpiece: Live 3-role Camera Interface monitor with flash cuts */}
-          <div className="flex items-center justify-center pt-4 md:col-span-5 md:pt-0">
-            <div ref={rigRef} className="w-full max-w-[470px] will-change-transform">
-              <HeroCameraFeed
-                hasMp4={hasMp4}
-                hasWebm={hasWebm}
-                mp4Src={siteContent.hero.videoMp4}
-                webmSrc={siteContent.hero.videoWebm}
-                posterSrc={siteContent.hero.poster}
-                reducedMotion={prefersReducedMotion}
-              />
-            </div>
-          </div>
-
-          {/* Right column: Desktop descriptor opposite H1 */}
-          <div className="hero-reveal hidden md:col-span-3 md:flex md:justify-end">
-            <p className="max-w-[30ch] text-left text-[15px] leading-[1.5] text-white/85 lg:text-base">
-              {siteContent.hero.description}
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom integrated horizontal brand marquee with soft side fade */}
-        <div
-          aria-label="Featured brand slots"
-          className="hero-reveal w-full overflow-hidden pt-4 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
-        >
-          <div
-            className={
-              prefersReducedMotion
-                ? "flex flex-wrap items-center justify-center gap-8 py-2"
-                : "animate-marquee flex w-max items-center gap-14 py-2"
-            }
+        <div className="hero-reveal mt-9 flex flex-col items-center gap-4">
+          <a
+            href={siteContent.hero.primaryCta.href}
+            className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-white/25 bg-[#141110]/60 px-8 py-3 text-sm font-semibold tracking-tight text-[#F1EBE1] backdrop-blur-md transition-all duration-300 hover:scale-[1.03] hover:border-[#FF3B30] hover:bg-[#FF3B30] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30]"
           >
-            <div className="flex shrink-0 items-center gap-14">
-              {renderMarqueeSet("a")}
-            </div>
-            {!prefersReducedMotion && (
-              <div
-                aria-hidden="true"
-                className="flex shrink-0 items-center gap-14"
-              >
-                {renderMarqueeSet("b")}
-              </div>
-            )}
-          </div>
+            {siteContent.hero.primaryCta.label}
+          </a>
+
+          <a
+            href={siteContent.hero.secondaryCta.href}
+            className="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.24em] text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30]"
+          >
+            <span>{siteContent.hero.secondaryCta.label}</span>
+            <ArrowDown className="h-3 w-3" aria-hidden="true" />
+          </a>
         </div>
       </div>
+
+      {/* Quiet bottom-left 3-craft signature */}
+      <div className="hero-reveal pointer-events-none absolute bottom-7 left-6 z-20 hidden items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-white/50 sm:left-10 md:flex">
+        {siteContent.hero.servicesInline.map((item, idx) => (
+          <span key={item} className="inline-flex items-center gap-3">
+            <span>{item}</span>
+            {idx < siteContent.hero.servicesInline.length - 1 && (
+              <span className="h-1 w-1 rounded-full bg-[#FF3B30]/70" aria-hidden="true" />
+            )}
+          </span>
+        ))}
+      </div>
+
+      {/* Discreet accessible film motion pause toggle in bottom-right */}
+      <button
+        type="button"
+        onClick={() => setIsPaused((prev) => !prev)}
+        aria-pressed={isPaused}
+        aria-label={isPaused ? "Play hero motion" : "Pause hero motion"}
+        className="absolute bottom-6 right-6 z-20 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#030303]/45 text-white/75 backdrop-blur-sm transition-colors hover:border-white/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF3B30] sm:bottom-8 sm:right-8"
+      >
+        {isPaused ? (
+          <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+        ) : (
+          <Pause className="h-4 w-4" aria-hidden="true" />
+        )}
+      </button>
     </section>
   );
 }

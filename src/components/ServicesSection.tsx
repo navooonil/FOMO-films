@@ -581,16 +581,21 @@ export function ServicesSection({
       <div className="services-stage-wrap mx-auto flex w-full max-w-[1420px] flex-col px-6 will-change-transform sm:px-10">
         {/* Clean Big Editorial Header Row */}
         <div className="flex flex-col items-start justify-between gap-5 pb-4 sm:flex-row sm:items-end">
-          <h2
-            id="services-heading"
-            className="text-5xl font-bold leading-[0.92] tracking-[-0.045em] text-white sm:text-7xl lg:text-[5.5rem]"
-          >
-            {siteContent.services.headingStart}
-            <span className="font-serif italic font-normal text-[#FF3B30]">
-              {siteContent.services.headingAccent}
-            </span>
-            <span className="text-[#FF3B30]">.</span>
-          </h2>
+          <div>
+            <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.24em] text-[#FF3B30]">
+              {siteContent.services.eyebrow}
+            </p>
+            <h2
+              id="services-heading"
+              className="font-display text-5xl font-bold leading-[0.92] tracking-[-0.045em] text-white sm:text-7xl lg:text-[5.25rem]"
+            >
+              {siteContent.services.headingStart}
+              <span className="font-serif text-[1.12em] font-normal italic text-[#FF3B30]">
+                {siteContent.services.headingAccent}
+              </span>
+              <span className="text-[#FF3B30]">.</span>
+            </h2>
+          </div>
 
           <a
             href={siteContent.services.ctaHref}
@@ -731,14 +736,17 @@ export function ServicesSection({
 
                 {/* Clicked Warm Paper Detail Reveal */}
                 {isSelected && (
-                  <div className="relative z-10 mb-3 flex flex-col items-start gap-3">
+                  <div className="relative z-10 mb-3 flex flex-col items-start gap-2.5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF3B30]">
+                      {service.deliverables}
+                    </p>
                     <p className="text-sm font-medium leading-snug text-[#141110]/90 sm:text-base">
                       {service.description}
                     </p>
                     <a
                       href={siteContent.services.ctaHref}
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#141110] px-4 py-2 text-xs font-semibold text-[#F1EBE1] transition-transform hover:scale-[1.03]"
+                      className="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#141110] px-4 py-2 text-xs font-semibold text-[#F1EBE1] transition-transform hover:scale-[1.03]"
                     >
                       <span>Start this stage</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -753,7 +761,7 @@ export function ServicesSection({
                   }`}
                 >
                   <h3
-                    className={`text-2xl font-bold leading-none tracking-[-0.03em] sm:text-3xl lg:text-[2rem] ${
+                    className={`font-display text-2xl font-bold leading-none tracking-[-0.03em] sm:text-3xl lg:text-[1.95rem] ${
                       isSelected ? "text-[#141110]" : "text-white"
                     }`}
                   >
