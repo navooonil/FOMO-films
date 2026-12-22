@@ -22,7 +22,9 @@ export function FaqSection() {
     if (reduced || !sectionRef.current) return;
 
     const { gsap } = ensureGsapRegistered();
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 768px)", () => {
       gsap.fromTo(
         ".faq-accordion-list",
         { y: 24 },
@@ -37,9 +39,9 @@ export function FaqSection() {
           },
         }
       );
-    }, sectionRef);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   return (

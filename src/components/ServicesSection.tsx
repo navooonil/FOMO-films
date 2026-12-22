@@ -502,8 +502,13 @@ export function ServicesSection({
     if (reduced || !sectionRef.current) return;
 
     const { gsap } = ensureGsapRegistered();
-    const ctx = gsap.context(() => {
-      // Sweeping crimson/white hairline draw under "All Productions."
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 768px)", () => {
+      const cards = gsap.utils.toArray<HTMLElement>(".service-wave-card");
+      const waveY = [110, 185, 140];
+      const waveRot = [-3.8, 1.6, 4.0];
+
       gsap.fromTo(
         ".services-hairline",
         { scaleX: 0 },
@@ -518,10 +523,6 @@ export function ServicesSection({
           },
         }
       );
-
-      const cards = gsap.utils.toArray<HTMLElement>(".service-wave-card");
-      const waveY = [110, 185, 140];
-      const waveRot = [-3.8, 1.6, 4.0];
 
       cards.forEach((card, idx) => {
         gsap.fromTo(
@@ -548,7 +549,6 @@ export function ServicesSection({
         );
       });
 
-      // Gently recede Services stage as How We Work rises over it
       const nextEl = document.querySelector("#how-we-work");
       if (nextEl) {
         gsap.to(".services-stage-wrap", {
@@ -564,9 +564,9 @@ export function ServicesSection({
           },
         });
       }
-    }, sectionRef);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   const pipelineLeft = `${16.66 + highlightIndex * 33.33}%`;
@@ -576,7 +576,7 @@ export function ServicesSection({
       ref={sectionRef}
       id="services"
       aria-labelledby="services-heading"
-      className="relative z-30 flex w-full flex-col overflow-hidden border-t border-white/15 bg-[#030303] pb-14 pt-20 text-white shadow-[0_-32px_90px_rgba(0,0,0,0.9)] sm:pb-16 sm:pt-24"
+      className="relative z-30 flex w-full flex-col overflow-hidden border-t border-white/15 bg-[#030303] pb-14 pt-20 text-white md:shadow-[0_-32px_90px_rgba(0,0,0,0.9)] sm:pb-16 sm:pt-24"
     >
       <div className="services-stage-wrap mx-auto flex w-full max-w-[1420px] flex-col px-6 will-change-transform sm:px-10">
         {/* Clean Big Editorial Header Row */}

@@ -21,7 +21,9 @@ export function HowWeWorkSection() {
     if (reduced || !sectionRef.current) return;
 
     const { gsap } = ensureGsapRegistered();
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 768px)", () => {
       gsap.fromTo(
         ".how-row-rule",
         { scaleX: 0 },
@@ -53,9 +55,9 @@ export function HowWeWorkSection() {
           },
         }
       );
-    }, sectionRef);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   return (
@@ -63,7 +65,7 @@ export function HowWeWorkSection() {
       ref={sectionRef}
       id="how-we-work"
       aria-labelledby="how-we-work-heading"
-      className="relative z-40 w-full overflow-hidden border-t border-white/12 bg-[#030303] pb-24 pt-24 text-white shadow-[0_-32px_90px_rgba(0,0,0,0.9)] sm:pb-28 sm:pt-28"
+      className="relative z-40 w-full overflow-hidden border-t border-white/12 bg-[#030303] pb-20 pt-20 text-white md:shadow-[0_-32px_90px_rgba(0,0,0,0.9)] sm:pb-28 sm:pt-28"
     >
       <div className="mx-auto flex w-full max-w-[1360px] flex-col px-6 sm:px-10">
         {/* Minimal Editorial Header */}

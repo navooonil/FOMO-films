@@ -5,30 +5,45 @@ import Lenis from "lenis";
 import { ensureGsapRegistered } from "@/lib/gsap";
 
 /**
- * Provides silky Lenis smooth scrolling synchronized with GSAP ScrollTrigger
- * and a top hairline scroll-progress indicator across the full experience.
+ * Provides fast, native-feeling scrolling:
+ * - On touch / mobile devices (coarse pointer or compact touchscreens), leaves native
+ *   hardware-accelerated OS momentum scrolling completely un-intercepted for maximum speed.
+ * - On desktop wheel/trackpad, pairs crisp Lenis inertia with GSAP ScrollTrigger.
  */
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const progressRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const { gsap, ScrollTrigger } = ensureGsapRegistered();
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+    const isTouchDevice =
+      window.matchMedia("(pointer: coarse)").matches ||
+      (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
 
+    let rafPending = false;
     const updateProgressBar = () => {
-      if (!progressRef.current) return;
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0;
-      progressRef.current.style.transform = `scaleX(${ratio})`;
+      if (rafPending || !progressRef.current) return;
+      rafPending = true;
+      window.requestAnimationFrame(() => {
+        rafPending = false;
+        if (!progressRef.current) return;
+        const maxScroll =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const ratio =
+          maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0;
+        progressRef.current.style.transform = `scaleX(${ratio})`;
+      });
     };
 
     window.addEventListener("scroll", updateProgressBar, { passive: true });
     updateProgressBar();
 
-    if (reducedMotion) {
+    // Let mobile / touch devices use native 120Hz/60Hz momentum physics with zero JS delay
+    if (reducedMotion || isTouchDevice) {
       ScrollTrigger.refresh();
       return () => {
         window.removeEventListener("scroll", updateProgressBar);
@@ -36,9 +51,10 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     }
 
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 0.78,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      wheelMultiplier: 1.25,
     });
 
     lenis.on("scroll", () => {

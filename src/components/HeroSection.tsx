@@ -46,8 +46,9 @@ function AnalogFilmCanvas({
     }));
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = canvas.clientWidth || window.innerWidth;
+      const nextW = canvas.clientWidth || window.innerWidth;
+      dpr = Math.min(window.devicePixelRatio || 1, nextW < 768 ? 1 : 1.5);
+      width = nextW;
       height = canvas.clientHeight || window.innerHeight;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -82,6 +83,7 @@ function AnalogFilmCanvas({
       ctx.fillRect(0, 0, width, height);
 
       // Soft warm doorway/window frame glow on far left (like Creora analog interior light)
+      const isCompact = width < 768;
       ctx.save();
       const winX = width * 0.05;
       const winY = height * 0.22;
@@ -92,7 +94,7 @@ function AnalogFilmCanvas({
       winGrad.addColorStop(0.5, "rgba(232, 155, 84, 0.18)");
       winGrad.addColorStop(1, "rgba(20, 17, 16, 0.05)");
       ctx.fillStyle = winGrad;
-      ctx.filter = "blur(18px)";
+      if (!isCompact) ctx.filter = "blur(18px)";
       ctx.fillRect(winX, winY, winW, winH);
       ctx.restore();
 
@@ -129,7 +131,7 @@ function AnalogFilmCanvas({
 
       ctx.translate(cx, cy);
       ctx.scale(figScale, figScale);
-      ctx.filter = "blur(10px)";
+      if (!isCompact) ctx.filter = "blur(10px)";
 
       // Rim halo around human shoulders
       const halo = ctx.createRadialGradient(0, -110, 10, 0, -40, 230);

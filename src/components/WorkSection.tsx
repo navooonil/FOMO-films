@@ -200,28 +200,6 @@ export function WorkSection({
       }
     );
 
-    mm.add(
-      "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
-      () => {
-        gsap.fromTo(
-          ".work-mobile-item",
-          { y: 18, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.55,
-            stagger: 0.08,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: longSectionRef.current,
-              start: "top 88%",
-              once: true,
-            },
-          }
-        );
-      }
-    );
-
     return () => mm.revert();
   }, []);
 
@@ -250,7 +228,7 @@ export function WorkSection({
         type="button"
         onClick={() => setActiveModal({ kind: "short", item: reel, hasVideo })}
         aria-label={`Play ${reel.title}`}
-        className="short-reel-card group flex w-full shrink-0 origin-center cursor-pointer flex-col overflow-hidden rounded-[12px] border border-white/15 bg-[#09090B] p-3 text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-[#FF3B30]/75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30] md:w-[336px] lg:w-[360px]"
+        className="short-reel-card group flex w-[74vw] max-w-[290px] shrink-0 snap-center origin-center cursor-pointer flex-col overflow-hidden rounded-[12px] border border-white/15 bg-[#09090B] p-3 text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-[#FF3B30]/75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30] md:w-[336px] md:max-w-none lg:w-[360px]"
       >
         <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[6px] bg-[#050507] md:max-h-[62svh]">
           {hasVideo ? (
@@ -383,22 +361,31 @@ export function WorkSection({
             </div>
           </div>
 
-          {/* Mobile vertical stack */}
-          <div className="mt-10 grid grid-cols-1 gap-6 px-6 md:hidden">
-            {siteContent.work.shortForm.reels.map((reel, idx) =>
-              renderShortCard(reel, idx)
-            )}
-            <div className="flex flex-col items-start justify-between gap-5 rounded-[12px] border border-[#FF3B30]/40 bg-[#F1EBE1] p-6 text-[#141110]">
-              <h3 className="font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-[#141110]">
-                {siteContent.work.shortForm.endCardTitle}
-              </h3>
-              <a
-                href={siteContent.work.ctaHref}
-                className="inline-flex items-center gap-2 rounded-full bg-[#141110] px-6 py-3 text-sm font-semibold text-[#F1EBE1]"
-              >
-                <span>{siteContent.work.ctaLabel}</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+          {/* Mobile native snap-swipe reel strip for fast scrolling */}
+          <div className="mt-7 md:hidden">
+            <div className="mb-3 flex items-center justify-between px-6 font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
+              <span>5 Reels · 9:16</span>
+              <span className="text-[#FF3B30]">Swipe →</span>
+            </div>
+            <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2">
+              {siteContent.work.shortForm.reels.map((reel, idx) =>
+                renderShortCard(reel, idx)
+              )}
+              <div className="flex w-[74vw] max-w-[290px] shrink-0 snap-center flex-col items-start justify-between gap-5 rounded-[12px] border border-[#FF3B30]/40 bg-[#F1EBE1] p-6 text-[#141110]">
+                <div>
+                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#FF3B30]" />
+                  <h3 className="mt-4 font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-[#141110]">
+                    {siteContent.work.shortForm.endCardTitle}
+                  </h3>
+                </div>
+                <a
+                  href={siteContent.work.ctaHref}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#141110] px-6 py-3 text-sm font-semibold text-[#F1EBE1]"
+                >
+                  <span>{siteContent.work.ctaLabel}</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
           </div>
@@ -409,7 +396,7 @@ export function WorkSection({
       <div
         ref={longSectionRef}
         id="work-long"
-        className="relative z-20 flex min-h-[100svh] w-full flex-col justify-between border-t border-white/15 bg-[#030303] pb-6 pt-28 shadow-[0_-32px_90px_rgba(0,0,0,0.85)] sm:pb-8 sm:pt-32"
+        className="relative z-20 flex min-h-[100svh] w-full flex-col justify-between border-t border-white/15 bg-[#030303] pb-10 pt-20 md:shadow-[0_-32px_90px_rgba(0,0,0,0.85)] sm:pb-8 sm:pt-32"
       >
         <div className="mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-between px-6 sm:px-10">
           {/* Compact magazine header row so all 4 huge cards fit on one page */}
