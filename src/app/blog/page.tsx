@@ -1,92 +1,85 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { FooterSection } from "@/components/FooterSection";
-import { Navbar } from "@/components/Navbar";
-import { siteContent } from "@/content/siteContent";
 
-const JOURNAL_NOTES = [
-  {
-    number: "01",
-    tag: "Craft · Listen",
-    title: "Why we start with coffee, not a camera",
-    excerpt:
-      "Before lenses or lighting plots enter the room, we spend hours listening to the founders and people behind a brand—because the real story lives in the pauses and small details nobody writes into a brief.",
-  },
-  {
-    number: "02",
-    tag: "Humans · Voice",
-    title: "Imperfect voices build more trust than gloss",
-    excerpt:
-      "A rehearsed script sounds like an ad in three seconds. Real human cadence—a laugh, a hesitation, an unguarded memory—holds attention without tricks.",
-  },
-  {
-    number: "03",
-    tag: "Kolkata · Studio",
-    title: "Pre to post under one roof",
-    excerpt:
-      "When the same crew shapes the treatment, pulls focus on location, and grades the final cut, nothing of the original emotion gets lost in handoffs.",
-  },
-] as const;
+const NOTES: readonly [string, string, string][] = [
+  [
+    "01 · Craft",
+    "Why we start with coffee, not a camera",
+    "Before lenses or lighting plots enter the room, we spend hours listening to the people behind a brand—because the real story lives in the pauses nobody writes into a brief.",
+  ],
+  [
+    "02 · Humans",
+    "Imperfect voices build more trust than gloss",
+    "A rehearsed script sounds like an ad in three seconds. Real human cadence—a laugh, a hesitation, an unguarded memory—holds attention without tricks.",
+  ],
+  [
+    "03 · Studio",
+    "Pre to post under one roof",
+    "When the same crew shapes the treatment, pulls focus on location, and grades the final cut, nothing of the original emotion gets lost in handoffs.",
+  ],
+];
 
 export default function BlogPage() {
   return (
-    <div className="min-h-screen bg-[#030303] text-white">
-      <Navbar />
-      <main className="mx-auto flex w-full max-w-[1360px] flex-col px-6 pb-20 pt-32 sm:px-10 sm:pt-36">
-        <div className="border-b border-white/15 pb-10">
-          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#FF3B30]">
-            Journal · {siteContent.brand.name}
-          </p>
-          <h1 className="max-w-3xl font-display text-5xl font-bold leading-[0.96] tracking-[-0.045em] sm:text-7xl">
-            Notes from{" "}
-            <span className="font-serif text-[1.12em] font-normal italic text-[#FF3B30]">
-              set
-            </span>
-            .
+    <>
+      <header>
+        <Link className="logo" href="/">
+          <img src="/fomo.svg" alt="FOMO Films" />
+        </Link>
+
+        <nav>
+          <Link href="/#work">Work</Link>
+          <Link href="/#services">Services</Link>
+          <Link href="/#process">Process</Link>
+          <Link href="/blog">Blog</Link>
+        </nav>
+
+        <Link className="call" href="/#contact">
+          Book a call
+        </Link>
+      </header>
+
+      <main>
+        <section className="blog-head">
+          <small>Kolkata, India &nbsp; / &nbsp; Field notes</small>
+          <h1>
+            Notes from <em>set</em>
+            <span>.</span>
           </h1>
-          <p className="mt-5 max-w-[50ch] text-base leading-relaxed text-white/70">
-            Field notes on human-led storytelling, pre-production conversations,
-            and cinema craft from our crew in Kolkata.
+          <p>
+            Dispatches on human-led storytelling, conversations before cameras
+            roll, and finishing brand films in Kolkata.
           </p>
-        </div>
+        </section>
 
-        <div className="divide-y divide-white/12 border-b border-white/12">
-          {JOURNAL_NOTES.map((note) => (
-            <article
-              key={note.number}
-              className="grid grid-cols-1 gap-4 py-10 sm:grid-cols-12 sm:items-baseline sm:gap-8"
-            >
-              <div className="flex items-baseline gap-4 sm:col-span-3">
-                <span className="font-serif text-3xl italic text-[#FF3B30]">
-                  {note.number}
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/60">
-                  {note.tag}
-                </span>
-              </div>
-              <div className="sm:col-span-9">
-                <h2 className="font-display text-2xl font-bold tracking-[-0.03em] text-white sm:text-3xl">
-                  {note.title}
-                </h2>
-                <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-white/70 sm:text-base">
-                  {note.excerpt}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
+        <section>
+          <div className="blog-list">
+            {NOTES.map(([tag, title, copy]) => (
+              <article key={title}>
+                <small>{tag}</small>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
-        <div className="mt-12">
-          <Link
-            href="/"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-medium text-white transition-colors hover:border-[#FF3B30] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF3B30]"
+        <footer id="contact">
+          <small>Kolkata, India &nbsp; / &nbsp; Available worldwide</small>
+          <h2>
+            Let’s tell <em>your story.</em>
+          </h2>
+          <a
+            className="call"
+            href="mailto:hello@fomofilms.in?subject=FOMO%20Films%20%E2%80%94%20Call%20request&body=Hi%20FOMO%2C%20I%27d%20like%20to%20schedule%20a%20call%20about%20"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to home</span>
-          </Link>
-        </div>
+            Request a call
+          </a>
+          <a href="mailto:hello@fomofilms.in">hello@fomofilms.in</a>
+          <div className="end">
+            © 2026 FOMO Films <Link href="/">Back home</Link>
+          </div>
+        </footer>
       </main>
-      <FooterSection />
-    </div>
+    </>
   );
 }
