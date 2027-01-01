@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 const NOTES: readonly [string, string, string][] = [
@@ -19,14 +22,47 @@ const NOTES: readonly [string, string, string][] = [
 ];
 
 export default function BlogPage() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const railRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    let rafPending = false;
+    const updateRail = () => {
+      if (rafPending || !railRef.current) return;
+      rafPending = true;
+      window.requestAnimationFrame(() => {
+        rafPending = false;
+        if (!railRef.current) return;
+        const max =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const progress = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+        railRef.current.style.transform = `scaleX(${progress})`;
+      });
+    };
+
+    window.addEventListener("scroll", updateRail, { passive: true });
+    updateRail();
+    return () => window.removeEventListener("scroll", updateRail);
+  }, []);
+
   return (
     <>
-      <header>
+      <div className="scroll-rail" aria-hidden="true">
+        <span ref={railRef} />
+      </div>
+
+      <header
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a")) {
+            setMenuOpen(false);
+          }
+        }}
+      >
         <Link className="logo" href="/">
           <img src="/fomo.svg" alt="FOMO Films" />
         </Link>
 
-        <nav>
+        <nav className={menuOpen ? "open" : undefined}>
           <Link href="/#work">Work</Link>
           <Link href="/#services">Services</Link>
           <Link href="/#process">Process</Link>
@@ -36,6 +72,15 @@ export default function BlogPage() {
         <Link className="call" href="/#contact">
           Book a call
         </Link>
+
+        <button
+          id="menu"
+          type="button"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          Menu
+        </button>
       </header>
 
       <main>

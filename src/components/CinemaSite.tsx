@@ -122,6 +122,7 @@ const delayStyle = (ms: number): CSSProperties =>
 
 export function CinemaSite() {
   const filmRef = useRef<HTMLVideoElement | null>(null);
+  const heroRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const railRef = useRef<HTMLSpanElement | null>(null);
   const statsRef = useRef<HTMLElement | null>(null);
@@ -186,6 +187,12 @@ export function CinemaSite() {
           document.documentElement.scrollHeight - window.innerHeight;
         const progress = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
         railRef.current.style.transform = `scaleX(${progress})`;
+
+        if (heroRef.current && window.innerWidth > 720 && !reduced) {
+          const y = Math.min(window.scrollY, window.innerHeight);
+          heroRef.current.style.setProperty("--hero-bg-y", `${(y * 0.14).toFixed(1)}px`);
+          heroRef.current.style.setProperty("--hero-fg-y", `${(-y * 0.06).toFixed(1)}px`);
+        }
       });
     };
 
@@ -201,21 +208,33 @@ export function CinemaSite() {
     const elements = Array.from(
       document.querySelectorAll<HTMLElement>("[data-reveal]")
     );
+    const revealVisibleAndAbove = () => {
+      const triggerY = window.innerHeight * 0.98;
+      for (const el of elements) {
+        if (el.getAttribute("data-reveal") === "in") continue;
+        if (el.getBoundingClientRect().top <= triggerY) {
+          el.setAttribute("data-reveal", "in");
+        }
+      }
+    };
+
     const revealObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight) {
             entry.target.setAttribute("data-reveal", "in");
             revealObserver.unobserve(entry.target);
           }
         }
       },
-      { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.01, rootMargin: "40px 0px -10px 0px" }
     );
 
     for (const el of elements) {
       revealObserver.observe(el);
     }
+    revealVisibleAndAbove();
+    window.addEventListener("scroll", revealVisibleAndAbove, { passive: true });
 
     let statsRaf = 0;
     const statsEl = statsRef.current;
@@ -245,6 +264,7 @@ export function CinemaSite() {
 
     return () => {
       window.removeEventListener("scroll", updateRail);
+      window.removeEventListener("scroll", revealVisibleAndAbove);
       revealObserver.disconnect();
       statsObserver?.disconnect();
       if (statsRaf) window.cancelAnimationFrame(statsRaf);
@@ -315,7 +335,7 @@ export function CinemaSite() {
       </header>
 
       <main>
-        <section className="hero">
+        <section ref={heroRef} className="hero">
           <video
             id="banner"
             ref={filmRef}
@@ -391,7 +411,9 @@ export function CinemaSite() {
                 aria-label={`View ${title} concept`}
                 onClick={() => showStill(idx)}
               >
-                <img alt="" src={`/${idx}.jpg`} />
+                <div className="frame">
+                  <img alt="" src={`/${idx}.jpg`} />
+                </div>
                 <strong>
                   {title}
                   <time>{duration}</time>
@@ -435,7 +457,9 @@ export function CinemaSite() {
                 data-reveal=""
                 style={delayStyle(idx * 90)}
               >
-                <img alt="" src={`/${imgIndex}.jpg`} />
+                <div className="frame">
+                  <img alt="" src={`/${imgIndex}.jpg`} />
+                </div>
                 <h3>{title}</h3>
                 <p>{copy}</p>
               </article>

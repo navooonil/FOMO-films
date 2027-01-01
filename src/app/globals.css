@@ -702,7 +702,7 @@ section.blog-head h1 {
   }
 }
 
-/* Minimal cinema motion system (GPU transform & opacity only) */
+/* Premium subtle cinema motion system (GPU transform, opacity & clip-path) */
 .scroll-rail {
   position: fixed;
   inset: 0 0 auto;
@@ -716,15 +716,42 @@ section.blog-head h1 {
   width: 100%;
   height: 100%;
   background: var(--accent);
+  box-shadow: 0 0 12px rgba(255, 56, 47, 0.55);
   transform-origin: left center;
   transform: scaleX(0);
   will-change: transform;
 }
 
+.frame {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+}
+
+@keyframes header-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sprocket-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @keyframes cinema-rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 16px, 0);
+    transform: translate3d(0, 18px, 0);
   }
   to {
     opacity: 1;
@@ -734,8 +761,8 @@ section.blog-head h1 {
 
 @keyframes banner-reveal {
   from {
-    opacity: 0.35;
-    transform: scale(1.03);
+    opacity: 0.3;
+    transform: scale(1.045);
   }
   to {
     opacity: 1;
@@ -746,7 +773,7 @@ section.blog-head h1 {
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.97);
+    transform: translate3d(0, 14px, 0) scale(0.96);
   }
   to {
     opacity: 1;
@@ -754,8 +781,52 @@ section.blog-head h1 {
   }
 }
 
+@keyframes faq-open {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -5px, 0);
+  }
+  to {
+    opacity: 0.8;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  75%,
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+header {
+  animation: header-drop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .cinema #banner {
-  animation: banner-reveal 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: banner-reveal 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (min-width: 721px) {
+  .cinema #banner {
+    transform: translate3d(0, var(--hero-bg-y, 0px), 0);
+    will-change: transform;
+  }
+  .hero .lead {
+    transform: translate3d(0, var(--hero-fg-y, 0px), 0);
+    will-change: transform;
+  }
+}
+
+.lead small:before,
+footer small:before {
+  transform-origin: left;
+  animation: sprocket-draw 0.55s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 
 .lead small,
@@ -764,46 +835,143 @@ section.blog-head h1 {
 .blog-head small,
 .blog-head h1,
 .blog-head p {
-  animation: cinema-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cinema-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .lead small,
 .blog-head small {
-  animation-delay: 60ms;
+  animation-delay: 80ms;
 }
 .lead h1,
 .blog-head h1 {
-  animation-delay: 140ms;
+  animation-delay: 160ms;
 }
 .lead .explore,
 .blog-head p {
-  animation-delay: 240ms;
+  animation-delay: 260ms;
 }
 
 .blog-list article {
   animation: cinema-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .blog-list article:nth-child(1) {
-  animation-delay: 160ms;
+  animation-delay: 180ms;
 }
 .blog-list article:nth-child(2) {
-  animation-delay: 240ms;
+  animation-delay: 260ms;
 }
 .blog-list article:nth-child(3) {
-  animation-delay: 320ms;
+  animation-delay: 340ms;
 }
 
-/* Progressive scroll reveal — only hides before entry once JS marks ready */
+/* Playback live pulse indicator */
+#playback {
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#playback:hover {
+  transform: scale(1.06);
+}
+#playback.playing {
+  position: absolute;
+}
+#playback.playing::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  animation: pulse-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+/* Progressive scroll reveal — pure transform/opacity so IntersectionObserver never culls */
 html.anim-ready [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, 18px, 0);
   transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
+}
+
+html.anim-ready h2[data-reveal] {
+  transform: translate3d(0, 24px, 0);
 }
 
 html.anim-ready [data-reveal="in"] {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+}
+
+html.anim-ready h2[data-reveal] em {
+  opacity: 0;
+  display: inline-block;
+  transform: translate3d(0, 8px, 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 120ms,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+html.anim-ready h2[data-reveal="in"] em {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html.anim-ready .gallery button[data-reveal] .frame img,
+html.anim-ready .services article[data-reveal] .frame img {
+  transform: scale(1.065);
+}
+html.anim-ready .gallery button[data-reveal="in"] .frame img,
+html.anim-ready .services article[data-reveal="in"] .frame img {
+  transform: scale(1);
+}
+
+/* Animated left-to-right red bar on Process items */
+.process article {
+  border-top: 0;
+  position: relative;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.process article::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
+}
+html.anim-ready .process article[data-reveal]::before {
+  transform: scaleX(0);
+}
+html.anim-ready .process article[data-reveal="in"]::before {
+  transform: scaleX(1);
+}
+.process article:hover {
+  transform: translateY(-4px);
+}
+
+/* Tactile CTA pills */
+.call,
+.cinema .explore,
+.next {
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease;
+}
+.call:hover,
+.cinema .explore:hover,
+.next:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(255, 56, 47, 0.24);
+}
+.call:active,
+.cinema .explore:active,
+.next:active {
+  transform: translateY(0) scale(0.98);
 }
 
 /* Subtle interactive hover refinements */
@@ -832,45 +1000,86 @@ footer .end a:hover::after {
 .gallery button {
   transition: color 0.25s ease;
 }
-.gallery img {
-  transition:
-    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.4s ease;
+.gallery strong {
+  position: relative;
+  padding-bottom: 10px;
 }
-.gallery button:hover img {
-  transform: scale(1.035);
+.gallery strong::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gallery time {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+}
+.gallery img,
+.services img {
+  transition:
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s ease;
+}
+.gallery button:hover .frame img {
+  transform: scale(1.045);
   filter: brightness(1.12);
+}
+.gallery button:hover strong::after {
+  transform: scaleX(1);
+}
+.gallery button:hover time {
+  opacity: 1;
+  transform: translateX(-2px);
 }
 
 .services article {
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .services article:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
+}
+.services article:hover .frame img {
+  transform: scale(1.04);
+  filter: none;
 }
 
-.process article {
+details {
   transition:
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease;
+    border-color 0.28s ease,
+    background 0.28s ease;
 }
-.process article:hover {
-  transform: translateY(-3px);
-}
-
 details summary {
-  transition: color 0.25s ease;
+  transition:
+    color 0.25s ease,
+    padding-left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 details summary:hover {
   color: var(--accent);
+  padding-left: 6px;
+}
+details[open] {
+  border-top-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+details[open] p {
+  animation: faq-open 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 dialog[open] {
-  animation: dialog-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: dialog-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  header,
   .cinema #banner,
+  .lead small:before,
+  footer small:before,
   .lead small,
   .lead h1,
   .lead .explore,
@@ -878,12 +1087,23 @@ dialog[open] {
   .blog-head h1,
   .blog-head p,
   .blog-list article,
+  #playback.playing::after,
+  details[open] p,
   dialog[open] {
     animation: none !important;
   }
-  html.anim-ready [data-reveal] {
+  .cinema #banner,
+  .hero .lead {
+    transform: none !important;
+  }
+  html.anim-ready [data-reveal],
+  html.anim-ready h2[data-reveal],
+  html.anim-ready .process article[data-reveal]::before,
+  html.anim-ready .gallery button[data-reveal] .frame img,
+  html.anim-ready .services article[data-reveal] .frame img {
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
     transition: none !important;
   }
 }
